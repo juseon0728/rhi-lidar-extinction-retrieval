@@ -1,16 +1,14 @@
 # RHI Lidar Aerosol Extinction Retrieval
 
-MATLAB code for the improved (dynamic-reference, split-profile) Klett inversion described in:
+MATLAB code for an improved (dynamic-reference, split-profile) Klett inversion for
+dual-wavelength (532/1064 nm) RHI scanning lidar, accounting for boundary-layer and
+cloud effects in coastal/port observations.
 
-> Shin, J., Sim, J., Joo, S., Kim, D., Cayetano, M. G., Kim, I., Noh, Y.
-> "Improving Aerosol Extinction Retrieval from RHI Scanning Lidar by Accounting for
-> Boundary-Layer and Cloud Effects in a Coastal Port Area." *Atmospheric Research* (submitted).
-
-This repository contains the core retrieval algorithm (Section 2.5 of the manuscript): the
-dynamic-reference-distance Klett inversion with split-profile handling for PBL-type cases
-and post-cloud artifact suppression for cloud-type cases, plus the accompanying comparison
-with ERA5 and ASOS boundary-layer/cloud-base products (Section 3.1), and the molecular
-(Rayleigh) extinction coefficient profile used as the far-range reference (Section 2.3).
+This repository contains the core retrieval algorithm: the dynamic-reference-distance
+Klett inversion with split-profile handling for PBL-type cases and post-cloud artifact
+suppression for cloud-type cases, plus the accompanying comparison with ERA5 and ASOS
+boundary-layer/cloud-base products, and the molecular (Rayleigh) extinction coefficient
+profile used as the far-range reference.
 
 ## Files
 
@@ -24,16 +22,15 @@ with ERA5 and ASOS boundary-layer/cloud-base products (Section 3.1), and the mol
 
 ## Required inputs (not included)
 
-This script assumes the following variables/files have already been produced by the
+This script assumes the following variables/files have already been produced by an
 upstream processing pipeline (raw `.asc` file ingestion and multi-parameter PBL/cloud
-detection, described in Sections 2.1–2.4 of the manuscript):
+detection):
 
 - `processed_results.mat` — contains `RCSCellA/B`, `MovmeanCellA/B`, `Distance`, `eleAngle`,
   `res`, `obs_alt_m`, `numSets`, `time`, and the conventional (fixed-reference) retrieval
   `ExtCoeff1064`/`ExtCoeff532` used for the before/after comparison plots.
 - `DetectResult.mat` — struct array with fields `type` ('PBL' or 'Cloud'), `h_top_m`,
-  `cloud2_h_m`, and `r_ref_m`, produced by the multi-parameter detection algorithm
-  (Section 2.4).
+  `cloud2_h_m`, and `r_ref_m`, produced by the multi-parameter detection algorithm.
 - `era5_blh`, `era5_cbh`, `era5_time` — ERA5 boundary-layer-height and cloud-base-height
   time series (loaded into the workspace prior to running the comparison section).
 - An ASOS surface observation CSV (temperature, pressure, RH, cloud cover, cloud base,
@@ -51,7 +48,7 @@ minimal, correctly-structured `processed_results_sample.mat`, `DetectResult_samp
 and `era5_sample.mat` files -- enough to run the retrieval end-to-end without the
 upstream (unpublished) processing pipeline. See `sample_data/README_sample_data.md`
 for step-by-step instructions. This is for confirming the code runs, not for
-reproducing the manuscript's results.
+reproducing published results.
 
 **Important:** `Maincode_LiDAR_Elevation2026_3rd_3.m` in this top-level folder still
 points at the original hardcoded data paths and will NOT read `sample_data/` as-is.
@@ -64,7 +61,7 @@ for this; keep it pointed at your own real data.
 ## Method summary
 
 - Molecular (Rayleigh) extinction is computed from an ISA-1976 atmosphere profile
-  constrained by surface meteorological observations (Section 2.3).
+  constrained by surface meteorological observations.
 - For PBL-type profiles, the reference distance is set dynamically 300 m below the
   detected PBL top; profiles that extend above the PBL top are split into a lower section
   (dynamic reference) and an upper section (fixed far-range molecular reference at 9.5 km),
@@ -88,13 +85,8 @@ for this; keep it pointed at your own real data.
   and instructions are documented in `molecular_extinction/README.md`) — it is not called
   by `Maincode_LiDAR_Elevation2026_3rd_3.m` directly; its output (the molecular extinction
   profile) is used as an input to the far-range reference in the split-profile Klett
-  inversion (Section 2.3 of the manuscript).
+  inversion.
 
 ## License
 
 Add a license (e.g., MIT) here before making the repository public, if desired.
-
-## Citation
-
-If you use this code, please cite the manuscript above (full citation to be updated upon
-publication) and archive a versioned release via Zenodo for a permanent DOI if possible.
